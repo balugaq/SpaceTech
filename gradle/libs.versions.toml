@@ -4,7 +4,7 @@
 
 [versions]
 # 原 pom: 1.20.1-R0.1-SNAPSHOT（保留）
-paper-api = "1.20.1-R0.1-SNAPSHOT"
+paper-api = "26.3.build.278-stable"
 # 原 pom: 2024.3（JitPack 可解析，保留）
 slimefun4 = "2024.3"
 # 原 pom: lombok 1.18.34，统一升到 1.18.48（旧版注解处理器在 JDK 26 上静默失效）
