@@ -6,7 +6,7 @@
 
 SpaceTech 是一个 Slimefun4 扩展插件，为 Minecraft 服务器添加：随机生成的太空世界（THE_END 环境）、太空独有矿物（钛/钕/铜/银）、高科技机器（联氨合成机、电磁炼矿机、反物质捕获机、基岩破穿器等）与太空装备（各级太空盔、喷气太空服）。
 
-- 技术栈：Java 16 + Maven，目标平台 Paper 1.20.1，运行时依赖 Slimefun4 插件
+- 技术栈：Java（Gradle `compileJava.options.release = 21`）+ Gradle（Kotlin DSL），目标平台 Paper 1.20.1，运行时依赖 Slimefun4 插件
 - 包名：`com.narcissu14.spacetech`
 - 主类：`com.narcissu14.spacetech.SpaceTech`（继承 `JavaPlugin`，实现 `SlimefunAddon`）
 - 上游：https://gitee.com/narcissu14/SpaceTech （本仓库为非官方 fork）
@@ -14,11 +14,11 @@ SpaceTech 是一个 Slimefun4 扩展插件，为 Minecraft 服务器添加：随
 
 ## 构建与验证
 
-- 构建：`mvn clean package`（pom 的 defaultGoal 即为此，直接 `mvn` 也行）
-- 产物：`target/SpaceTech-13.jar`，由 maven-shade 打包（`minimizeJar=true`）
+- 构建：`./gradlew clean build`（或本地 `gradle clean build`）；版本号来自 `gradle.properties` 的 `version=`，`pom.xml` 已删除
+- 产物：`build/libs/SpaceTech-<version>.jar`（默认 `version=13`），由 shadowJar 打包（`minimize()`）
 - 部署验证：jar 放入 Paper 1.20.1 服务端 `plugins/` 目录，同服需安装 Slimefun4
-- 仓库无自动化测试。AI 改完代码的最低验收线是 `mvn package` 编译通过；运行期行为（生成器、机器逻辑、事件）由主人在测试服实测，AI 不得仅凭编译通过宣称功能正常
-- **已知环境坑（2026-10-24 发现，未修复）**：本机 Maven 默认跑在 JDK 26 上，而 Lombok 1.18.34 不支持 JDK 26——注解处理静默失效，所有 Lombok 生成的 getter 全部丢失，编译报约 200 个「找不到符号」（`getInstance()` / `getOutput()` / `getPoints()` 等，全部集中在 `STItemSetup.java` 和 `AbstractPointsMachine.java`）。**这不是代码 bug，不要为此改业务代码。** 修复二选一：① pom 中 Lombok 升级到支持新 JDK 的版本（当前中央仓库最新 1.18.48，建议直接上最新）；② 安装 JDK 21 并设置 `JAVA_HOME` 指过去再构建。修哪个由主人定。
+- 仓库无自动化测试。AI 改完代码的最低验收线是 `gradle clean build` 编译通过；运行期行为（生成器、机器逻辑、事件）由主人在测试服实测，AI 不得仅凭编译通过宣称功能正常
+- **环境说明**：Lombok 已统一升至 1.18.48 以兼容高版本 JDK（本地 JDK 26 也能正常注解处理）；`options.release = 21` 统一产出 Java 21 字节码。若遇到旧构建缓存导致 Lombok 失效，执行 `gradle clean build --no-daemon`。
 
 ## 目录结构
 
@@ -60,7 +60,7 @@ src/main/java/com/narcissu14/spacetech/
 
 ## 注意事项（踩过的坑）
 
-- **Java 版本别被 pom 骗了**：`<properties>` 里 `java.version=20` 名不副实，实际编译级别是 maven-compiler-plugin 的 source/target = **16**。语法用到 17+ 特性会编译失败。
+- **Java 版本**：编译级别由 `build.gradle.kts` 的 `options.release = 21` 控制（原 pom 的 16/20 配置已随迁移删除）。源码按 Java 16 风格编写，改动后务必确认在 release 21 下编译通过。
 - **config.yml 双层 resources 路径**：源文件在 `src/main/resources/resources/config.yml`（不是笔误）。`SpaceTech#createDefaultConfiguration` 从 jar entry `resources/config.yml` 读取，移动它会导致默认配置不再释放。
 - **太空世界生成方式特殊**：THE_END 环境 + FLAT 世界类型 + `SpaceGenerator`；`SpaceTech#loadSpaceWorld` 还会处理出生点末影水晶/基岩清理。改生成逻辑前先读 `PlanetPopulator` 和这段代码。
 - **需求跟踪**：`TODO.md` 是功能清单，完成的条目标【完成】。新需求先落 TODO 再动手，保持仓库传统。

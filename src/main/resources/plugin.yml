@@ -1,5 +1,5 @@
 name: SpaceTech
-version: ${project.version}
+version: ${version}
 main: com.narcissu14.spacetech.SpaceTech
 depend: [ Slimefun ]
 authors: [ Narcissu14, balugaq ]

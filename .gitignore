@@ -16,3 +16,10 @@ dependency-reduced-pom.xml
 .codebuddy/
 .codegraph/
 .trellis/
+# Added by mc-plugin-github-automation
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!lib/*.jar
+run/
+server/
